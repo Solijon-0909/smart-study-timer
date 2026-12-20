@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="Smart Study Timer — o‘qish uchun soat, taymer va sekundomer." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Vaqt — soat, sekundomer va taymer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --bg: #f4f7fb;
+      --bg-accent: #e7eefc;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-strong: #ffffff;
+      --text: #101828;
+      --muted: #667085;
+      --line: #e4e9f2;
+      --primary: #5b5ce2;
+      --primary-dark: #4647c8;
+      --primary-soft: #ececff;
+      --success: #16a36a;
+      --danger: #e25563;
+      --shadow: 0 24px 70px rgba(31, 41, 55, 0.11);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(91, 92, 226, 0.15), transparent 27rem),
+        radial-gradient(circle at 90% 88%, rgba(44, 183, 164, 0.12), transparent 24rem),
+        var(--bg);
+      font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    body.dark {
+      --bg: #0b1220;
+      --bg-accent: #192239;
+      --surface: rgba(18, 28, 48, 0.82);
+      --surface-strong: #121c30;
+      --text: #f5f7fb;
+      --muted: #9da9c2;
+      --line: #273653;
+      --primary: #898aff;
+      --primary-dark: #7475ff;
+      --primary-soft: #24254d;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      width: min(1040px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), #9e75ff);
+      box-shadow: 0 12px 24px rgba(91, 92, 226, .26);
+      font-size: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 21px; letter-spacing: -0.04em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+
+    .icon-button {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: 0 8px 20px rgba(30, 41, 59, .05);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .icon-button:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 270px;
+      padding: 30px 34px;
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(120deg, #3c3fc4, #6867eb 58%, #876ce9);
+      box-shadow: 0 22px 55px rgba(71, 72, 187, .28);
+    }
+    .hero::before, .hero::after {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+      content: '';
+    }
+    .hero::before { width: 300px; height: 300px; right: -70px; top: -120px; }
+    .hero::after { width: 210px; height: 210px; right: 95px; bottom: -155px; }
+    .eyebrow { position: relative; z-index: 1; margin: 0 0 16px; color: rgba(255,255,255,.72); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .clock {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(48px, 10vw, 90px);
+      font-weight: 700;
+      letter-spacing: -0.08em;
+      line-height: .98;
+    }
+    .date-line { position: relative; z-index: 1; margin: 14px 0 0; color: rgba(255,255,255,.82); font-size: 16px; }
+    .live-pill {
+      position: absolute;
+      right: 34px;
+      bottom: 32px;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,.19);
+      border-radius: 99px;
+      color: rgba(255,255,255,.86);
+      background: rgba(255,255,255,.1);
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #67f2bd; box-shadow: 0 0 0 5px rgba(103,242,189,.16); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .main-card { min-height: 430px; padding: 24px; }
+    .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .card-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+    .card-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .status {
+      padding: 7px 10px;
+      border-radius: 99px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 26px; border: 1px solid var(--line); border-radius: 15px; background: var(--bg-accent); }
+    .tab { flex: 1; padding: 10px 8px; border: 0; border-radius: 10px; color: var(--muted); background: transparent; font-size: 13px; font-weight: 700; transition: .2s ease; }
+    .tab.active { color: var(--text); background: var(--surface-strong); box-shadow: 0 4px 12px rgba(30,41,59,.08); }
+
+    .panel { display: none; animation: fade-in .25s ease; }
+    .panel.active { display: block; }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .digital-display { margin: 16px 0 24px; color: var(--text); font-family: 'Space Mono', monospace; font-size: clamp(42px, 8vw, 64px); font-weight: 700; letter-spacing: -.08em; text-align: center; }
+    .display-label { margin: -16px 0 24px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    .timer-layout { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 20px; }
+    .timer-ring { --progress: 0deg; position: relative; display: grid; width: 150px; height: 150px; place-items: center; border-radius: 50%; background: conic-gradient(var(--primary) var(--progress), var(--bg-accent) 0); }
+    .timer-ring::before { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: var(--surface-strong); content: ''; }
+    .timer-ring span { position: relative; z-index: 1; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .timer-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .input-group label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .input-group input { width: 100%; padding: 13px 12px; border: 1px solid var(--line); border-radius: 12px; outline: none; color: var(--text); background: var(--surface-strong); text-align: center; transition: border-color .2s ease, box-shadow .2s ease; }
+    .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(91,92,226,.13); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 18px; }
+    .preset { padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; transition: .2s ease; }
+    .preset:hover { color: var(--primary); border-color: var(--primary); }
+
+    .actions { display: flex; justify-content: center; gap: 10px; }
+    .btn { padding: 12px 19px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); background: var(--surface-strong); font-size: 13px; font-weight: 700; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(30,41,59,.09); }
+    .btn.primary { border-color: var(--primary); color: #fff; background: var(--primary); box-shadow: 0 9px 18px rgba(91,92,226,.22); }
+    .btn.primary:hover { background: var(--primary-dark); }
+    .btn.danger { color: var(--danger); }
+
+    .side-card { padding: 24px; }
+    .side-card + .side-card { margin-top: 18px; }
+    .tip { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px; border-radius: 15px; background: var(--primary-soft); }
+    .tip-icon { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 10px; color: var(--primary); background: var(--surface-strong); }
+    .tip p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .tip strong { display: block; margin-bottom: 3px; color: var(--text); font-size: 13px; }
+    .shortcut-list { display: grid; gap: 12px; margin-top: 19px; }
+    .shortcut { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    kbd { min-width: 28px; padding: 4px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; color: var(--text); background: var(--surface-strong); font-family: 'Space Mono', monospace; font-size: 10px; text-align: center; }
+
+    .laps { max-height: 175px; margin-top: 19px; overflow-y: auto; border-top: 1px solid var(--line); }
+    .lap-row { display: flex; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: 'Space Mono', monospace; font-size: 11px; }
+    .lap-row strong { color: var(--text); font-weight: 700; }
+    .empty { padding: 19px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+    .footer { margin-top: 21px; color: var(--muted); font-size: 11px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .app-shell { width: min(100% - 20px, 600px); padding-top: 20px; }
+      .hero { min-height: 230px; padding: 25px 22px; border-radius: 22px; }
+      .live-pill { right: 22px; bottom: 23px; }
+      .workspace { grid-template-columns: 1fr; }
+      .main-card, .side-card { padding: 19px; }
+    }
+    @media (max-width: 430px) {
+      .brand h1 { font-size: 18px; }
+      .timer-layout { grid-template-columns: 1fr; }
+      .timer-ring { margin: 3px auto 0; }
+      .timer-inputs { margin-top: 3px; }
+      .tabs { margin-bottom: 20px; }
+      .tab { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">◷</div>
+        <div>
+          <h1>Vaqt</h1>
+          <p>Kun tartibingizni boshqaring</p>
+        </div>
+      </div>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Tungi rejim">☾</button>
+    </header>
+
+    <section class="hero" aria-label="Hozirgi vaqt">
+      <p class="eyebrow">Mahalliy vaqt</p>
+      <h2 class="clock" id="clock">00:00:00</h2>
+      <p class="date-line" id="dateLine">Yuklanmoqda...</p>
+      <div class="live-pill"><span class="live-dot"></span> Jonli yangilanmoqda</div>
+    </section>
+
+    <section class="workspace">
+      <article class="card main-card">
+        <div class="card-heading">
+          <div>
+            <h2>Vaqt asboblari</h2>
+            <p>Kerakli rejimni tanlang</p>
+          </div>
+          <span class="status" id="statusText">Tayyor</span>
+        </div>
+
+        <nav class="tabs" aria-label="Vaqt asboblari">
+          <button class="tab active" data-tab="timer" type="button">Taymer</button>
+          <button class="tab" data-tab="stopwatch" type="button">Sekundomer</button>
+        </nav>
+
+        <div class="panel active" id="timerPanel">
+          <div class="timer-layout">
+            <div>
+              <div class="digital-display" id="timerDisplay">05:00</div>
+              <p class="display-label">orqaga sanash</p>
+              <div class="timer-inputs">
+                <div class="input-group">
+                  <label for="minutesInput">DAQIQA</label>
+                  <input id="minutesInput" type="number" min="0" max="999" value="5" inputmode="numeric" />
+                </div>
+                <div class="input-group">
+                  <label for="secondsInput">SEKUND</label>
+                  <input id="secondsInput" type="number" min="0" max="59" value="0" inputmode="numeric" />
+                </div>
+              </div>
+            </div>
+            <div class="timer-ring" id="timerRing"><span id="timerPercent">0%</span></div>
+          </div>
+          <div class="preset-row" aria-label="Taymer sozlamalari">
+            <button class="preset" data-minutes="1" type="button">1 daqiqa</button>
+            <button class="preset" data-minutes="5" type="button">5 daqiqa</button>
+            <button class="preset" data-minutes="10" type="button">10 daqiqa</button>
+            <button class="preset" data-minutes="25" type="button">Pomodoro</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="timerStart" type="button">▶ Boshlash</button>
+            <button class="btn" id="timerReset" type="button">↺ Tozalash</button>
+          </div>
+        </div>
+
+        <div class="panel" id="stopwatchPanel">
+          <div class="digital-display" id="stopwatchDisplay">00:00:00</div>
+          <p class="display-label">soat : daqiqa : sekund</p>
+          <div class="actions">
+            <button class="btn primary" id="stopwatchStart" type="button">▶ Boshlash</button>
+            <button class="btn" id="lapButton" type="button">＋ Aylana</button>
+            <button class="btn" id="stopwatchReset" type="button">↺ Tozalash</button>
+          </div>
+          <div class="laps" id="laps"><div class="empty">Aylanalar shu yerda ko‘rinadi</div></div>
+        </div>
+      </article>
+
+      <aside>
+        <article class="card side-card">
+          <div class="card-heading">
+            <div><h2>Qanday ishlaydi?</h2><p>Tezkor yo‘riqnoma</p></div>
+          </div>
+          <div class="tip"><div class="tip-icon">⏱</div><p><strong>Taymer</strong>Daqiqa va sekundni kiriting, so‘ng boshlash tugmasini bosing.</p></div>
+          <div class="tip"><div class="tip-icon">◉</div><p><strong>Sekundomer</strong>Aylana tugmasi bilan natijalarni alohida saqlab boring.</p></div>
+        </article>
+        <article class="card side-card">
+          <div class="card-heading">
+            <div><h2>Klaviatura</h2><p>Tezkor boshqaruv</p></div>
+          </div>
+          <div class="shortcut-list">
+            <div class="shortcut"><span>Start / Pause</span><kbd>Space</kbd></div>
+            <div class="shortcut"><span>Rejim almashtirish</span><kbd>Tab</kbd></div>
+            <div class="shortcut"><span>Tungi rejim</span><kbd>D</kbd></div>
+          </div>
+        </article>
+      </aside>
+    </section>
+    <p class="footer">Vaqt ilovasi · barcha ma’lumotlar qurilmangizda saqlanadi</p>
+  </main>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const pad = (value) => String(value).padStart(2, '0');
+
+    // Live clock
+    const clock = $('#clock');
+    const dateLine = $('#dateLine');
+    const dateFormatter = new Intl.DateTimeFormat('uz-UZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    function updateClock() {
+      const now = new Date();
+      clock.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      dateLine.textContent = dateFormatter.format(now);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Tabs
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.classList.toggle('active', item === tab));
+      document.querySelectorAll('.panel').forEach((panel) => panel.classList.toggle('active', panel.id === `${tab.dataset.tab}Panel`));
+      $('#statusText').textContent = tab.dataset.tab === 'timer' ? 'Tayyor' : '0.00';
+    }));
+
+    // Theme
+    const themeToggle = $('#themeToggle');
+    function setTheme(dark) {
+      document.body.classList.toggle('dark', dark);
+      themeToggle.textContent = dark ? '☀' : '☾';
+      localStorage.setItem('vaqt-theme', dark ? 'dark' : 'light');
+    }
+    setTheme(localStorage.getItem('vaqt-theme') === 'dark');
+    themeToggle.addEventListener('click', () => setTheme(!document.body.classList.contains('dark')));
+
+    // Timer
+    const minutesInput = $('#minutesInput');
+    const secondsInput = $('#secondsInput');
+    const timerDisplay = $('#timerDisplay');
+    const timerRing = $('#timerRing');
+    const timerPercent = $('#timerPercent');
+    const timerStart = $('#timerStart');
+    let timerSeconds = 300;
+    let timerInitial = 300;
+    let timerInterval = null;
+
+    function readTimerInputs() {
+      const minutes = Math.max(0, Math.min(999, Number(minutesInput.value) || 0));
+      const seconds = Math.max(0, Math.min(59, Number(secondsInput.value) || 0));
+      minutesInput.value = minutes;
+      secondsInput.value = seconds;
+      return minutes * 60 + seconds;
+    }
+    function updateTimerUI() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      timerDisplay.textContent = `${pad(mins)}:${pad(secs)}`;
+      const progress = timerInitial > 0 ? Math.round((1 - timerSeconds / timerInitial) * 100) : 0;
+      timerRing.style.setProperty('--progress', `${progress * 3.6}deg`);
+      timerPercent.textContent = `${progress}%`;
+      $('#statusText').textContent = timerInterval ? 'Ishlamoqda' : (timerSeconds === 0 ? 'Tugadi' : 'Tayyor');
+    }
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerStart.textContent = '▶ Boshlash';
+      updateTimerUI();
+    }
+    function resetTimer() {
+      stopTimer();
+      timerSeconds = readTimerInputs();
+      timerInitial = timerSeconds;
+      updateTimerUI();
+    }
+    function beginTimer() {
+      if (timerInterval) { stopTimer(); return; }
+      if (timerSeconds <= 0) resetTimer();
+      if (timerSeconds <= 0) return;
+      timerStart.textContent = 'Ⅱ Pauza';
+      timerInterval = setInterval(() => {
+        timerSeconds -= 1;
+        if (timerSeconds <= 0) {
+          timerSeconds = 0;
+          stopTimer();
+          timerStart.textContent = '↻ Qayta boshlash';
+          $('#statusText').textContent = 'Tugadi';
+          document.title = 'Taymer tugadi · Vaqt';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          return;
+        }
+        updateTimerUI();
+      }, 1000);
+      updateTimerUI();
+    }
+    minutesInput.addEventListener('change', resetTimer);
+    secondsInput.addEventListener('change', resetTimer);
+    timerStart.addEventListener('click', () => {
+      if (timerSeconds === 0) resetTimer();
+      if (timerSeconds > 0) beginTimer();
+    });
+    $('#timerReset').addEventListener('click', resetTimer);
+    document.querySelectorAll('.preset').forEach((preset) => preset.addEventListener('click', () => {
+      minutesInput.value = preset.dataset.minutes;
+      secondsInput.value = 0;
+      resetTimer();
+    }));
+    resetTimer();
+
+    // Stopwatch
+    const stopwatchDisplay = $('#stopwatchDisplay');
+    const stopwatchStart = $('#stopwatchStart');
+    let stopwatchMs = 0;
+    let stopwatchInterval = null;
+    let stopwatchStartedAt = 0;
+    function stopwatchText(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      return `${pad(Math.floor(totalSeconds / 3600))}:${pad(Math.floor((totalSeconds % 3600) / 60))}:${pad(totalSeconds % 60)}`;
+    }
+    function updateStopwatch() {
+      if (stopwatchInterval) stopwatchMs = Date.now() - stopwatchStartedAt;
+      stopwatchDisplay.textContent = stopwatchText(stopwatchMs);
+      if (document.querySelector('.tab.active').dataset.tab === 'stopwatch') $('#statusText').textContent = stopwatchInterval ? stopwatchText(stopwatchMs) : '0.00';
+    }
+    function toggleStopwatch() {
+      if (stopwatchInterval) {
+        stopwatchMs = Date.now() - stopwatchStartedAt;
+        clearInterval(stopwatchInterval);
+        stopwatchInterval = null;
+        stopwatchStart.textContent = '▶ Davom etish';
+      } else {
+        stopwatchStartedAt = Date.now() - stopwatchMs;
+        stopwatchInterval = setInterval(updateStopwatch, 80);
+        stopwatchStart.textContent = 'Ⅱ Pauza';
+      }
+      updateStopwatch();
+    }
+    stopwatchStart.addEventListener('click', toggleStopwatch);
+    $('#stopwatchReset').addEventListener('click', () => {
+      clearInterval(stopwatchInterval);
+      stopwatchInterval = null;
+      stopwatchMs = 0;
+      stopwatchStart.textContent = '▶ Boshlash';
+      updateStopwatch();
+      $('#laps').innerHTML = '<div class="empty">Aylanalar shu yerda ko‘rinadi</div>';
+    });
+    $('#lapButton').addEventListener('click', () => {
+      if (!stopwatchInterval && stopwatchMs === 0) return;
+      const laps = $('#laps');
+      const empty = laps.querySelector('.empty');
+      if (empty) empty.remove();
+      const row = document.createElement('div');
+      row.className = 'lap-row';
+      row.innerHTML = `<span>Aylana ${laps.children.length + 1}</span><strong>${stopwatchText(stopwatchMs)}</strong>`;
+      laps.prepend(row);
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (event) => {
+      if (event.target.matches('input')) return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        document.querySelector('.tab.active').dataset.tab === 'timer' ? timerStart.click() : stopwatchStart.click();
+      }
+      if (event.key.toLowerCase() === 'd') setTheme(!document.body.classList.contains('dark'));
+    });
+
+    // App sifatida o‘rnatish va offline ishlash uchun service worker.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

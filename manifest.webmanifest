@@ -1,0 +1,18 @@
+{
+  "name": "Smart Study Timer",
+  "short_name": "Study Timer",
+  "description": "O‘qish uchun aqlli soat, taymer va sekundomer.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#111827",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
